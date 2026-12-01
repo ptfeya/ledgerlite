@@ -2,7 +2,7 @@
 
 Active contributors: ptfeya.
 
-LedgerLite exposes five JSON endpoints without an `/api` prefix. Money amounts are integer cents. This is a source-derived reference, not a live API probe.
+LedgerLite exposes six JSON endpoints without an `/api` prefix. Money amounts are integer cents. This is a source-derived reference, not a live API probe.
 
 ## Contract and authentication
 
@@ -22,6 +22,7 @@ Declared request-model, path, query, and header validation errors return FastAPI
 | `GET /accounts` | Bearer token | `200` account array, ordered by account ID |
 | `POST /transfers` | Bearer token, `Idempotency-Key`, transfer body | `201` transfer object, including replays |
 | `GET /accounts/{account_id}/entries` | Bearer token; integer account ID; optional integer `limit`, default `100`, range `1..500` | `200` entry array, newest ID first |
+| `GET /accounts/{account_id}/statement` | Bearer token; integer account ID | `200` statement object with up to 500 entries, newest ID first |
 | `POST /reconcile` | Admin bearer token; no body required | `200` reconciliation object |
 
 ### Login
@@ -53,7 +54,19 @@ Each account object contains:
 
 Only the caller's accounts are listed. There is no accounts-list pagination. The ownerless system account is not included.
 
-Each entry contains `id` (integer), `transfer_id` (UUID string), `account_id` (integer), `amount_cents` (signed integer), and `created_at` (datetime string). Negative entries debit; positive entries credit. Entries for a missing account or another user's account both return `404`, `Account not found`. There is no cursor or offset parameter.
+Each entry contains `id` (integer), `transfer_id` (UUID string), `account_id` (integer), `amount_cents` (signed integer), and `created_at` (datetime string). Negative entries debit; positive entries credit. Entries for a missing account, another user's account, or the system funding account all return `404`, `Account not found`. There is no cursor or offset parameter.
+
+### Statement export
+
+`GET /accounts/{account_id}/statement` takes a bearer token and an integer account ID. It has no query parameters and no response model. The `statement` handler in `app/routes/api.py` calls `list_entries` in `app/ledger.py` with the caller's user ID and a fixed limit of 500, so it returns the 500 newest entries by entry ID:
+
+```json
+{"account_id":2,"entries":[{"id":9,"transfer_id":"<UUID>","amount_cents":-2500,"created_at":"<DATETIME>"}]}
+```
+
+The handler copies only `id`, `transfer_id`, `amount_cents` and `created_at` from each row, so entry objects omit `account_id`, unlike `/entries`. An owned account with no entries returns `200` with an empty `entries` array. A missing account, another user's account, or the system funding account returns `404`, `Account not found`, the same contract as `/entries`. Session cookies do not authenticate this endpoint either; a cookie-only request gets `401`.
+
+Until [commit a7d8667](https://github.com/ptfeya/ledgerlite/commit/a7d8667e3f483fc6ffa958992a741a9923b23ba0) (2026-12-01) the handler ran its own SQL filtered only by account ID, so any authenticated user could read any account's entries. The docstring still mentions a Statements page, but neither `app/routes/pages.py` nor `app/templates/` has one; the UI "Statements" button links to `/ui/history`. `tests/test_access_control.py` covers the owner response shape, the 500-entry cap, an empty account, the `404` cases and cookie rejection. See [Security](security.md#statement-export-ownership).
 
 ### Transfers and retries
 
@@ -120,6 +133,9 @@ curl -i -X POST http://localhost:8000/transfers \
   --data '{"from_account_id":2,"to_account_id":4,"amount_cents":2500}'
 
 curl 'http://localhost:8000/accounts/2/entries?limit=100' \
+  -H 'Authorization: Bearer <ACCESS_TOKEN>'
+
+curl http://localhost:8000/accounts/2/statement \
   -H 'Authorization: Bearer <ACCESS_TOKEN>'
 
 curl -X POST http://localhost:8000/reconcile \

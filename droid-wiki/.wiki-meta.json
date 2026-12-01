@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-17T15:38:39.453Z",
-  "commitHash": "5cf0fa6e5df944dca6aadd15a13c2bcf72a28500",
+  "generatedAt": "2026-12-01T20:37:05Z",
+  "commitHash": "a7d8667e3f483fc6ffa958992a741a9923b23ba0",
   "branch": "main",
-  "pageCount": 24,
+  "pageCount": 25,
   "topLevelSections": [
     "overview",
     "by-the-numbers",
@@ -32,6 +32,7 @@
     "features/transfers.md",
     "features/accounts-and-history.md",
     "features/web-interface.md",
+    "features/qa-harness.md",
     "api.md",
     "deployment.md",
     "security.md",
@@ -42,12 +43,16 @@
     "reference/dependencies.md"
   ],
   "warnings": [
-    "Phase 3.5 skipped: neither agent-browser nor tuistory is available. QA app entries also have no dev_command."
+    "Phase 3.5 skipped: neither agent-browser nor tuistory is available. QA app entries also have no dev_command.",
+    "Incremental update for a7d8667 (#27, statement export now uses the owner-checked list_entries; 93 changed lines in app/routes/api.py and tests/test_access_control.py since 0d9313b): updated api, security, features/index, features/accounts-and-history, overview/architecture, how-to-contribute/patterns-and-conventions and how-to-contribute/testing to describe the fix, refreshed by-the-numbers, and brought lore up to date through a7d8667 (it previously stopped at 0c1e05f).",
+    "python-multipart 0.0.34 postdates every upstream advisory listed at generation time, but each advisory's affected range was not checked individually.",
+    "The earlier credential-like payments_gateway_api_key default remains in Git history; the wiki describes it without reproducing the value.",
+    "No dependencies or tools were downloaded, because AGENTS.md requires approval before network downloads."
   ],
   "videoOverview": {
-    "status": "failed",
+    "status": "skipped",
     "warnings": [
-      "hyperframes doctor failed (exit 127): HyperFrames is not installed. FFmpeg and FFprobe are also unavailable. No tools were downloaded because AGENTS.md requires approval."
+      "No prior playable video exists in remote wiki history (15 runs checked). Generating one needs HyperFrames, a headless browser, FFmpeg/FFprobe and a local TTS engine, none of which are installed; installing them would need a network download, which AGENTS.md requires approval for."
     ]
   }
 }
