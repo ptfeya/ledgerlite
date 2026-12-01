@@ -157,3 +157,4 @@ app/            FastAPI app (routes/, templates/, static/, ledger.py, security.p
 db/schema.sql   Tables, constraints and triggers (idempotent)
 tests/          pytest suite (runs against the Compose Postgres)
 ```
+_Demo practice PR: safe to merge._
